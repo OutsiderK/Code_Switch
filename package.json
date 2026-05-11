@@ -1,0 +1,110 @@
+{
+  "name": "codex-switch",
+  "displayName": "CodexSwitch",
+  "description": "Secure, lightweight multi-account switcher for the Codex VS Code extension.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:codexSwitch.openDashboard",
+    "onCommand:codexSwitch.switchAccount"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "CodexSwitch",
+      "properties": {
+        "codexSwitch.autoSwitch.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Automatically switch away from the active account when quota is low."
+        },
+        "codexSwitch.autoSwitch.thresholdPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90,
+          "default": 20,
+          "markdownDescription": "Quota percentage threshold used by automatic account switching."
+        },
+        "codexSwitch.autoSwitch.pollMinutes": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120,
+          "default": 10,
+          "markdownDescription": "How often CodexSwitch checks the active account for automatic switching."
+        },
+        "codexSwitch.quota.autoRefreshMinutes": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120,
+          "default": 0,
+          "markdownDescription": "Automatically refresh all saved account quotas every N minutes. Set to 0 to disable."
+        },
+        "codexSwitch.security.debugNetwork": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Enable sanitized network debug logs in the CodexSwitch output channel."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "codexSwitch.openDashboard",
+        "title": "CodexSwitch: Open Dashboard"
+      },
+      {
+        "command": "codexSwitch.addAccount",
+        "title": "CodexSwitch: Add Account via OAuth"
+      },
+      {
+        "command": "codexSwitch.importCurrentAuth",
+        "title": "CodexSwitch: Import Current auth.json"
+      },
+      {
+        "command": "codexSwitch.switchAccount",
+        "title": "CodexSwitch: Switch Account"
+      },
+      {
+        "command": "codexSwitch.refreshQuota",
+        "title": "CodexSwitch: Refresh Quota"
+      },
+      {
+        "command": "codexSwitch.refreshAllQuotas",
+        "title": "CodexSwitch: Refresh All Quotas"
+      },
+      {
+        "command": "codexSwitch.removeAccount",
+        "title": "CodexSwitch: Remove Account"
+      },
+      {
+        "command": "codexSwitch.reauthorizeAccount",
+        "title": "CodexSwitch: Reauthorize Account"
+      },
+      {
+        "command": "codexSwitch.openCodexHome",
+        "title": "CodexSwitch: Open Codex auth.json"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "vitest run",
+    "verify": "npm run compile && npm test",
+    "package": "npm run compile && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.11",
+    "@types/vscode": "^1.96.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.1"
+  }
+}

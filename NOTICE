@@ -1,0 +1,9 @@
+CodexSwitch is an independent lightweight VS Code extension.
+
+Some implementation ideas were informed by the MIT-licensed Codex Accounts
+Manager project:
+
+  https://github.com/wannanbigpig/codex-tools
+
+CodexSwitch intentionally avoids AiDeck token mirroring, token-sharing export,
+remote announcements, and broad background network behavior.
