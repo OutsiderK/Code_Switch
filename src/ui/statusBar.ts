@@ -40,6 +40,12 @@ function quotaLabel(account: StoredAccount): string {
 
 function buildTooltip(account: StoredAccount): string {
   const lines = [`CodexSwitch: ${account.email}`, quotaLabel(account)];
+  if (typeof account.quota?.hourlyResetTime === "number") {
+    lines.push(`5h resets: ${new Date(account.quota.hourlyResetTime * 1000).toLocaleString()}`);
+  }
+  if (typeof account.quota?.weeklyResetTime === "number") {
+    lines.push(`7d resets: ${new Date(account.quota.weeklyResetTime * 1000).toLocaleString()}`);
+  }
   if (account.quotaError) {
     lines.push(`Last quota error: ${account.quotaError}`);
   }

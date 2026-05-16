@@ -44,6 +44,22 @@ describe("quota parsing", () => {
     expect(quota.hourlyPercentage).toBeUndefined();
   });
 
+  it("parses reset_after_seconds and limit aliases used by newer responses", () => {
+    const quota = parseQuota(
+      {
+        rate_limit: {
+          five_hour_limit: { used_percent: 100, limit_window_seconds: 18000, reset_after_seconds: 7200 },
+          weekly_limit: { remaining_percent: 100, limit_window_seconds: 604800, reset_after_seconds: 3600 }
+        }
+      },
+      1778898062319
+    );
+    expect(quota.hourlyPercentage).toBe(0);
+    expect(quota.hourlyResetTime).toBe(1778905262);
+    expect(quota.weeklyPercentage).toBe(100);
+    expect(quota.weeklyResetTime).toBe(1778901662);
+  });
+
   it("does not bleed weekly window into hourly slot when only weekly is present", () => {
     const quota = parseQuota({
       rate_limit: {

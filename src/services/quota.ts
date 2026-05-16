@@ -77,9 +77,35 @@ export async function requestQuota(accessToken: string, accountId?: string): Pro
 export function parseQuota(payload: unknown, now = Date.now()): QuotaSummary {
   const usage = asRecord(payload);
   const rateLimit = asRecord(usage["rate_limit"] ?? usage["rateLimit"]);
-  const primary = asRecord(rateLimit["primary_window"] ?? rateLimit["primary"]);
-  const secondary = asRecord(rateLimit["secondary_window"] ?? rateLimit["secondary"]);
-  const windows = [primary, secondary].filter((window) => Object.keys(window).length > 0);
+  const primary = asRecord(
+    rateLimit["primary_window"] ??
+      rateLimit["primaryWindow"] ??
+      rateLimit["primary"] ??
+      rateLimit["five_hour_limit"] ??
+      rateLimit["fiveHourLimit"]
+  );
+  const secondary = asRecord(
+    rateLimit["secondary_window"] ??
+      rateLimit["secondaryWindow"] ??
+      rateLimit["secondary"] ??
+      rateLimit["weekly_limit"] ??
+      rateLimit["weeklyLimit"]
+  );
+  const rootPrimary = asRecord(
+    usage["primary_window"] ??
+      usage["primaryWindow"] ??
+      usage["primary"] ??
+      usage["five_hour_limit"] ??
+      usage["fiveHourLimit"]
+  );
+  const rootSecondary = asRecord(
+    usage["secondary_window"] ??
+      usage["secondaryWindow"] ??
+      usage["secondary"] ??
+      usage["weekly_limit"] ??
+      usage["weeklyLimit"]
+  );
+  const windows = [primary, secondary, rootPrimary, rootSecondary].filter((window) => Object.keys(window).length > 0);
   const percentScale = windows.some((window) => {
     const value = readNumber(window, "used_percent", "usedPercent");
     return typeof value === "number" && value > 1;
@@ -91,9 +117,9 @@ export function parseQuota(payload: unknown, now = Date.now()): QuotaSummary {
   const weekly = pickWindow(windows, "week");
   return {
     hourlyPercentage: remainingPercentage(hourly, percentScale),
-    hourlyResetTime: readNumber(hourly, "reset_at", "resetAt", "reset_time", "resetTime"),
+    hourlyResetTime: resetTime(hourly, now),
     weeklyPercentage: remainingPercentage(weekly, percentScale),
-    weeklyResetTime: readNumber(weekly, "reset_at", "resetAt", "reset_time", "resetTime"),
+    weeklyResetTime: resetTime(weekly, now),
     rawUpdatedAt: now
   };
 }
@@ -166,6 +192,18 @@ function remainingPercentage(window: Record<string, unknown> | undefined, scale:
   const limit = readNumber(window, "limit", "requests_limit", "requestsLimit");
   if (typeof left === "number" && typeof limit === "number" && limit > 0) {
     return clampPercentage((left / limit) * 100);
+  }
+  return undefined;
+}
+
+function resetTime(window: Record<string, unknown> | undefined, now: number): number | undefined {
+  const absolute = readNumber(window, "reset_at", "resetAt", "reset_time", "resetTime");
+  if (typeof absolute === "number") {
+    return absolute > 10_000_000_000 ? Math.round(absolute / 1000) : absolute;
+  }
+  const relative = readNumber(window, "reset_after_seconds", "resetAfterSeconds", "resets_in_seconds", "resetsInSeconds");
+  if (typeof relative === "number") {
+    return Math.round(now / 1000 + relative);
   }
   return undefined;
 }

@@ -88,8 +88,17 @@
     const quota = account.quota || {};
     const hourly = typeof quota.hourlyPercentage === "number" ? quota.hourlyPercentage + "%" : "--";
     const weekly = typeof quota.weeklyPercentage === "number" ? quota.weeklyPercentage + "%" : "--";
+    const hourlyReset = formatReset(quota.hourlyResetTime);
+    const weeklyReset = formatReset(quota.weeklyResetTime);
     const updated = quota.rawUpdatedAt ? new Date(quota.rawUpdatedAt).toLocaleString() : "never";
-    return "5-hour: " + hourly + " · weekly: " + weekly + " · updated: " + updated;
+    return "5h remaining: " + hourly + " · resets: " + hourlyReset + " · 7d remaining: " + weekly + " · resets: " + weeklyReset + " · updated: " + updated;
+  }
+
+  function formatReset(epochSeconds) {
+    if (typeof epochSeconds !== "number") {
+      return "--";
+    }
+    return new Date(epochSeconds * 1000).toLocaleString();
   }
 
   function actionButton(action, accountId, label, disabled, extraClass) {
